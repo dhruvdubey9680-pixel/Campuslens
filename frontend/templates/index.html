@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusLens AI — University Notice Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body
+  data-max-upload-mb="{{ max_upload_mb }}"
+  data-default-max-pdf-pages="{{ max_pdf_pages }}"
+  data-supported-extensions="{{ supported_extensions | tojson | forceescape }}"
+>
+  <a href="#main-content" class="skip-link no-print">Skip to main content</a>
+  <div class="bg-orb bg-orb-a" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-b" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="CampusLens AI Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 8 14 3.5 23.5 8 14 12.5 4.5 8Z"/>
+            <path d="M8 10.2V16.8c0 2.1 2.7 3.7 6 3.7s6-1.6 6-3.7v-6.6"/>
+            <circle cx="20.5" cy="19.5" r="3"/>
+            <path d="m22.8 21.8 2 2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CampusLens <span class="brand-ai">AI</span></h1>
+          <p class="brand-subtitle">Smart University Notice Assistant &middot; Gemma 4</p>
+        </div>
+      </a>
+
+      <div class="status-group" aria-live="polite">
+        <button id="demo-mode-btn" type="button" class="status-pill status-demo status-btn" aria-expanded="false" aria-controls="demo-drawer" title="Open predefined sample notices and conflict analysis">
+          <span class="pill-icon" aria-hidden="true">&#10024;</span>
+          Demo Mode
+        </button>
+        <span id="ai-status-pill" class="status-pill status-neutral">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Checking Gemma 4…</span>
+        </span>
+        <button id="ocr-status-pill" type="button" class="status-pill status-neutral status-btn" aria-expanded="false" aria-controls="ocr-setup-drawer">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Checking OCR…</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <!-- Persistent Demo Mode Drawer -->
+    <section id="demo-drawer" class="card demo-drawer hidden no-print" aria-label="Demo Mode Sample Data">
+      <div class="setup-header">
+        <div>
+          <span class="badge badge-demo">DEMO DATA &middot; NOT LIVE AI</span>
+          <h2 class="setup-title mt-xs">Explore CampusLens AI with Sample University Notices</h2>
+          <p class="muted small">
+            Predefined examples for instant walkthroughs and offline backup — always labeled clearly so demo output is never confused with a live Gemma 4 response.
+          </p>
+        </div>
+        <button id="close-demo-btn" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div class="demo-actions-grid">
+        <div class="demo-tile">
+          <span class="demo-tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>
+          </span>
+          <strong>Exam Form &amp; Late Fee Notice</strong>
+          <p class="muted small">Bilingual EN+HI summary, Rs. 500 late fee, attendance criteria, documents &amp; verbatim citations.</p>
+          <button type="button" class="btn btn-secondary btn-sm demo-load-notice" data-demo-id="demo-exam-2026">Open Demo Analysis</button>
+        </div>
+        <div class="demo-tile">
+          <span class="demo-tile-icon demo-icon-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+          </span>
+          <strong>Merit-Cum-Means Scholarship</strong>
+          <p class="muted small">Demonstrates honest handling when payout amounts and cutoff times are <em>Not Mentioned</em>.</p>
+          <button type="button" class="btn btn-secondary btn-sm demo-load-notice" data-demo-id="demo-scholarship-2026">Open Demo Analysis</button>
+        </div>
+        <div class="demo-tile">
+          <span class="demo-tile-icon demo-icon-rose" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          </span>
+          <strong>Conflicting Exam Circulars</strong>
+          <p class="muted small">Detects 4 conflicts between 10 Dec and 15 Dec circulars with source quotes &amp; revision warning.</p>
+          <button id="demo-load-compare-btn" type="button" class="btn btn-secondary btn-sm">Open Demo Comparison</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Tesseract Setup Panel -->
+    <section id="ocr-setup-drawer" class="card setup-card hidden no-print" aria-label="Tesseract OCR Setup Instructions">
+      <div class="setup-header">
+        <div>
+          <span class="badge badge-medium">OCR SETUP GUIDE</span>
+          <h2 class="setup-title mt-xs">Tesseract OCR Setup (Windows)</h2>
+          <p id="ocr-setup-message" class="muted small"></p>
+        </div>
+        <button id="close-setup-btn" type="button" class="btn btn-ghost btn-sm">Dismiss</button>
+      </div>
+      <ol id="ocr-setup-steps" class="setup-steps"></ol>
+      <p class="setup-note">
+        Full instructions are in <code>README.md</code>. Selectable text PDFs, pasted notices, and Demo Mode work right away without Tesseract.
+      </p>
+    </section>
+
+    <!-- Atmospheric Hero Banner -->
+    <section class="hero-panel no-print">
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <span class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Google Gemma 4 &middot; Student Notice Intelligence
+        </span>
+        <h2 class="hero-heading">Turn dense university circulars into clear, bilingual action plans.</h2>
+        <p class="hero-text">
+          Upload PDFs or notice photos (up to {{ max_upload_mb }}&nbsp;MB) or paste text to extract deadlines, fees, eligibility, required documents, missed-deadline risks, and conflicting circulars — with exact source quotes.
+        </p>
+        <div class="hero-cta-row">
+          <button id="hero-try-demo-btn" type="button" class="btn btn-hero-light btn-sm">
+            Try Live Demo Data
+          </button>
+          <div class="hero-mini-stats">
+            <span><strong>EN + HI</strong> bilingual</span>
+            <span><strong>2–4</strong> conflict checks</span>
+            <span><strong>0 keys</strong> in browser</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lightweight Visual Preview Card inside Hero -->
+      <div class="hero-preview" aria-hidden="true">
+        <div class="preview-card">
+          <div class="preview-top">
+            <span class="preview-badge">EXAM NOTICE</span>
+            <span class="preview-pill">Gemma 4</span>
+          </div>
+          <p class="preview-title">Odd Sem Exam Form</p>
+          <div class="preview-row">
+            <span class="preview-dot preview-dot-red"></span>
+            <span>Deadline: <strong>24 Dec, 5:00 PM</strong></span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-dot preview-dot-blue"></span>
+            <span>Fee: <strong>Rs. 1,200</strong> (+Rs. 500 late)</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-dot preview-dot-teal"></span>
+            <span>हिंदी + English summary ready</span>
+          </div>
+          <div class="preview-progress">
+            <div class="preview-progress-bar"></div>
+          </div>
+          <div class="preview-footer">
+            <span>3 / 4 checklist tasks done</span>
+            <span>75%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Mode Switcher -->
+    <nav class="mode-tabs no-print" role="tablist" aria-label="CampusLens AI sections">
+      <button id="tab-analyze" type="button" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-analyze">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 14l2 2 4-4"/></svg>
+        <span>Analyze Notice</span>
+      </button>
+      <button id="tab-compare" type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-compare">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <span>Compare Notices</span>
+      </button>
+      <button id="tab-search" type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Smart Search</span>
+      </button>
+      <button id="tab-history" type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-history">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>History</span>
+        <span id="history-count-badge" class="count-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- ===================== ANALYZE MODE ===================== -->
+    <section id="panel-analyze" role="tabpanel" aria-labelledby="tab-analyze">
+      <div class="card input-card no-print">
+        <div class="subtabs" role="tablist" aria-label="Notice input method">
+          <button id="input-tab-file" type="button" class="subtab active" role="tab" aria-selected="true">
+            Upload PDF / Image
+          </button>
+          <button id="input-tab-text" type="button" class="subtab" role="tab" aria-selected="false">
+            Paste Notice Text
+          </button>
+        </div>
+
+        <form id="analyze-form" novalidate>
+          <div id="input-file-pane">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF or image notice">
+              <input id="notice-file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden>
+              <div class="dropzone-icon-ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                  <path d="M14 2v6h6"/>
+                  <path d="M12 18v-6"/>
+                  <path d="m9.5 14.5 2.5-2.5 2.5 2.5"/>
+                </svg>
+              </div>
+              <p class="dropzone-title">Drop your university notice here, or <span class="link-text">browse files</span></p>
+              <p class="dropzone-hint">Up to {{ max_upload_mb }}&nbsp;MB &middot; Temporary uploads are deleted immediately after reading</p>
+              <div class="format-chips" aria-hidden="true">
+                <span>PDF</span><span>PNG</span><span>JPG</span><span>WEBP</span><span>BMP</span><span>TIFF</span>
+              </div>
+            </div>
+            <div id="selected-file-bar" class="file-chip hidden">
+              <div class="file-chip-info">
+                <span class="file-chip-icon" aria-hidden="true">&#128206;</span>
+                <div>
+                  <strong id="selected-file-name"></strong>
+                  <span id="selected-file-meta" class="muted small"></span>
+                </div>
+              </div>
+              <button id="clear-file-btn" type="button" class="btn btn-ghost btn-sm">Remove</button>
+            </div>
+          </div>
+
+          <div id="input-text-pane" class="hidden">
+            <div class="field-row">
+              <label for="paste-title" class="field-label">Notice Title (optional)</label>
+              <button id="load-sample-btn" type="button" class="btn btn-ghost btn-sm">Load Sample Text</button>
+            </div>
+            <input id="paste-title" type="text" class="text-input" placeholder="e.g., Semester Exam Form &amp; Late Fee Notice">
+            <label for="paste-text" class="field-label mt-sm">Notice Text</label>
+            <textarea id="paste-text" class="text-area" rows="7" placeholder="Paste the full text of the university circular here…"></textarea>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="analyze-language" class="field-label">Output Language</label>
+              <select id="analyze-language" class="select-input">
+                <option value="both" selected>Bilingual (English + Hindi)</option>
+                <option value="en">Simple English</option>
+                <option value="hi">Simple Hindi (हिंदी)</option>
+              </select>
+            </div>
+
+            <div class="control-group" id="max-pages-control">
+              <label for="analyze-max-pages" class="field-label">Max PDF Pages</label>
+              <select id="analyze-max-pages" class="select-input">
+                <option value="5">5 pages (fastest)</option>
+                <option value="10" selected>10 pages (default)</option>
+                <option value="15">15 pages</option>
+                <option value="20">20 pages</option>
+                <option value="25">25 pages (max)</option>
+              </select>
+            </div>
+
+            <div class="control-group" id="ocr-lang-control">
+              <label for="analyze-ocr-lang" class="field-label">OCR Language</label>
+              <select id="analyze-ocr-lang" class="select-input">
+                <option value="eng" selected>English (eng)</option>
+                <option value="eng+hin">English + Hindi (eng+hin)</option>
+                <option value="hin">Hindi (hin)</option>
+              </select>
+            </div>
+
+            <div class="control-actions">
+              <button id="extract-only-btn" type="button" class="btn btn-secondary">Extract Text Only</button>
+              <button id="analyze-btn" type="submit" class="btn btn-primary btn-shine">Analyze with Gemma 4</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Loading + Page Progress (Gemma 4 AI Loader) -->
+      <div id="analyze-loading" class="card status-card ai-loading-card hidden no-print" aria-live="polite">
+        <div class="ai-orb-loader" aria-hidden="true">
+          <span class="ai-orb-ring"></span>
+          <span class="ai-orb-core"></span>
+        </div>
+        <div class="status-card-body">
+          <div class="ai-loading-heading">
+            <p id="analyze-loading-title" class="status-title">Processing your notice…</p>
+            <span class="ai-pulse-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+          <p id="analyze-loading-detail" class="muted small">Extracting text safely on your device.</p>
+          <div class="ai-shimmer-track mt-xs" aria-hidden="true">
+            <div class="ai-shimmer-bar"></div>
+          </div>
+          <div id="extract-progress-wrap" class="progress-track mt-xs hidden">
+            <div id="extract-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <button id="analyze-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="analyze-error" class="card alert-card alert-error hidden no-print" role="alert" tabindex="-1">
+        <div class="alert-body">
+          <h3 id="analyze-error-title" class="alert-title">Something went wrong</h3>
+          <p id="analyze-error-msg"></p>
+          <ol id="analyze-error-steps" class="setup-steps hidden"></ol>
+          <div class="inline-actions mt-sm">
+            <button id="analyze-retry-btn" type="button" class="btn btn-secondary btn-sm hidden">Retry</button>
+            <button id="analyze-open-demo-btn" type="button" class="btn btn-demo btn-sm hidden">Open Demo Mode (DEMO DATA)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extracted Text Preview -->
+      <section id="extraction-preview-card" class="card hidden no-print">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Extracted Notice Text</h3>
+            <p id="extraction-meta" class="muted small"></p>
+          </div>
+          <div class="inline-actions">
+            <button id="copy-extracted-btn" type="button" class="btn btn-ghost btn-sm">Copy Text</button>
+            <button id="toggle-extracted-btn" type="button" class="btn btn-ghost btn-sm" aria-expanded="true" aria-controls="extraction-body">Hide</button>
+          </div>
+        </div>
+        <div id="extraction-warnings-bar" class="inline-warnings hidden"></div>
+        <div id="extraction-body">
+          <div id="extraction-page-badges" class="badge-row"></div>
+          <pre id="extraction-text" class="extracted-pre"></pre>
+        </div>
+      </section>
+
+      <!-- Analysis Results -->
+      <section id="analysis-results" class="results-stack hidden" aria-live="polite">
+        <div class="print-only-header">
+          <strong>CampusLens AI — Notice Summary Report</strong>
+          <span id="print-meta-line"></span>
+        </div>
+
+        <div id="res-demo-banner" class="card alert-card alert-demo hidden">
+          <div class="alert-body">
+            <h3 class="alert-title">DEMO DATA — Predefined Sample Output</h3>
+            <p>This analysis is NOT from a live Gemma 4 API request. It is built-in sample data for offline exploration and demonstration.</p>
+          </div>
+        </div>
+
+        <!-- Hero Result Card -->
+        <div class="card result-hero card-accent-navy">
+          <div class="result-hero-top">
+            <div>
+              <div class="badge-row">
+                <span id="res-source-badge" class="badge badge-teal">LIVE GEMMA 4</span>
+                <span id="res-type-badge" class="badge badge-accent">Notice</span>
+                <span id="res-confidence-badge" class="badge badge-neutral">Confidence: Medium</span>
+                <span id="res-model-badge" class="badge badge-outline">gemma-4-26b-a4b-it</span>
+              </div>
+              <h2 id="res-title" class="result-title"></h2>
+              <p id="res-meta" class="muted small"></p>
+            </div>
+            <div class="inline-actions no-print">
+              <button id="copy-summary-btn" type="button" class="btn btn-secondary btn-sm">Copy Summary</button>
+              <button id="download-txt-btn" type="button" class="btn btn-ghost btn-sm">Download .TXT</button>
+              <button id="download-json-btn" type="button" class="btn btn-ghost btn-sm">Download .JSON</button>
+              <button id="print-btn" type="button" class="btn btn-primary btn-sm">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="meta-fact-grid">
+            <div class="meta-fact">
+              <span class="meta-fact-label">Announcement Date</span>
+              <strong id="res-announcement-date">Not Mentioned</strong>
+            </div>
+            <div class="meta-fact">
+              <span class="meta-fact-label">Fees</span>
+              <strong id="res-fees">Not Mentioned</strong>
+            </div>
+            <div class="meta-fact">
+              <span class="meta-fact-label">Contact / Portal</span>
+              <strong id="res-contact">Not Mentioned</strong>
+            </div>
+            <div class="meta-fact">
+              <span class="meta-fact-label">Source Document</span>
+              <strong id="res-source-file">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Missed Deadline Alert -->
+        <div id="res-missed-card" class="card alert-card alert-risk">
+          <div class="alert-icon-circle" aria-hidden="true">!</div>
+          <div class="alert-body">
+            <h3 class="alert-title">What happens if you miss the deadline?</h3>
+            <p id="res-missed-text">Not Mentioned</p>
+          </div>
+        </div>
+
+        <!-- Warnings & Missing Info -->
+        <div id="res-warnings-card" class="card alert-card alert-warning hidden">
+          <div class="alert-body">
+            <h3 class="alert-title">Warnings &amp; Missing / Uncertain Information</h3>
+            <ul id="res-warnings-list" class="bullet-list"></ul>
+            <div id="res-missing-wrap" class="hidden mt-sm">
+              <p class="sub-label">Absent details (labeled Not Mentioned — confirm with your department):</p>
+              <ul id="res-missing-list" class="bullet-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilingual Summaries with Animated Language Switcher -->
+        <div id="res-lang-switcher-bar" class="lang-switch-bar hidden no-print" role="tablist" aria-label="Toggle summary language">
+          <span class="lang-switch-label">Summary View</span>
+          <div class="lang-switch-pills">
+            <button type="button" class="lang-pill active" data-lang-view="both" role="tab" aria-selected="true">Both EN + HI</button>
+            <button type="button" class="lang-pill" data-lang-view="en" role="tab" aria-selected="false">English</button>
+            <button type="button" class="lang-pill" data-lang-view="hi" role="tab" aria-selected="false">हिंदी</button>
+          </div>
+        </div>
+
+        <div id="res-summary-grid" class="summary-grid">
+          <article id="res-summary-en-card" class="card card-accent-blue hidden">
+            <div class="card-heading-row">
+              <h3 class="card-heading">Simple English Explanation</h3>
+              <span class="badge badge-outline">AI Simplified</span>
+            </div>
+            <p id="res-summary-en" class="summary-text"></p>
+            <ul id="res-keypoints-en" class="bullet-list mt-sm hidden"></ul>
+          </article>
+
+          <article id="res-summary-hi-card" class="card card-accent-teal hidden" lang="hi">
+            <div class="card-heading-row">
+              <h3 class="card-heading">सरल हिंदी व्याख्या</h3>
+              <span class="badge badge-outline">AI Simplified</span>
+            </div>
+            <p id="res-summary-hi" class="summary-text hindi-text"></p>
+            <ul id="res-keypoints-hi" class="bullet-list hindi-text mt-sm hidden"></ul>
+          </article>
+        </div>
+
+        <!-- Structured Details Grid -->
+        <div class="detail-grid">
+          <article class="card card-accent-rose">
+            <div class="card-heading-row">
+              <h3 class="card-heading">Important Dates &amp; Deadlines</h3>
+              <span class="badge badge-teal">Source Fact</span>
+            </div>
+            <div id="res-dates-list" class="timeline-list"></div>
+          </article>
+
+          <article class="card card-accent-indigo">
+            <div class="card-heading-row">
+              <h3 class="card-heading">Eligibility Criteria</h3>
+              <span class="badge badge-teal">Source Fact</span>
+            </div>
+            <ul id="res-eligibility-list" class="bullet-list"></ul>
+          </article>
+
+          <article class="card card-accent-teal">
+            <div class="card-heading-row">
+              <h3 class="card-heading">Required Documents</h3>
+              <span class="badge badge-teal">Source Fact</span>
+            </div>
+            <div id="res-documents-list" class="item-list"></div>
+          </article>
+
+          <article class="card card-accent-blue">
+            <div class="card-heading-row">
+              <h3 class="card-heading">Application Instructions</h3>
+              <span class="badge badge-teal">Source Fact</span>
+            </div>
+            <ol id="res-instructions-list" class="numbered-list"></ol>
+          </article>
+        </div>
+
+        <!-- Action Checklist -->
+        <article id="checklist-card" class="card card-accent-navy">
+          <div class="checklist-header">
+            <div class="inline-actions">
+              <h3 class="card-heading" style="margin:0;">Student Action Checklist</h3>
+              <span class="badge badge-accent">Action Plan</span>
+            </div>
+            <span id="checklist-progress-label" class="progress-badge">0 / 0 done</span>
+          </div>
+          <div class="progress-track progress-track-lg" aria-hidden="true">
+            <div id="checklist-progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="res-checklist" class="checklist-items"></div>
+        </article>
+
+        <!-- Citations & Transparency -->
+        <article class="card card-accent-teal">
+          <div class="card-heading-row">
+            <h3 class="card-heading">Source Citations &amp; Transparency</h3>
+            <span class="badge badge-outline">Verify Original</span>
+          </div>
+          <div id="res-citations-list" class="citations-list"></div>
+          <p id="res-interpretation-note" class="interpretation-note mt-sm"></p>
+        </article>
+      </section>
+    </section>
+
+    <!-- ===================== COMPARE MODE ===================== -->
+    <section id="panel-compare" class="hidden" role="tabpanel" aria-labelledby="tab-compare">
+      <div class="card input-card no-print">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Compare Multiple Notices (2 to 4)</h3>
+            <p class="muted small">Upload PDF/image files and/or paste text notices to spot conflicting deadlines, fees, eligibility rules, and venue changes.</p>
+          </div>
+          <div class="inline-actions">
+            <button id="load-compare-sample-btn" type="button" class="btn btn-ghost btn-sm">Load Sample Pair</button>
+            <button id="open-demo-compare-btn" type="button" class="btn btn-secondary btn-sm">View Demo Result</button>
+          </div>
+        </div>
+
+        <form id="compare-form" novalidate>
+          <div class="compare-upload-box">
+            <input id="compare-files-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" multiple hidden>
+            <button id="compare-add-files-btn" type="button" class="btn btn-secondary btn-sm">+ Add PDF / Image Files</button>
+            <button id="compare-add-text-btn" type="button" class="btn btn-ghost btn-sm">+ Add Pasted Notice</button>
+            <span id="compare-count-label" class="count-pill">0 / 4 notices added</span>
+          </div>
+
+          <div id="compare-files-list" class="compare-chip-list"></div>
+          <div id="compare-text-entries" class="compare-text-entries"></div>
+
+          <div class="controls-bar mt-md">
+            <div class="control-group">
+              <label for="compare-language" class="field-label">Output Language</label>
+              <select id="compare-language" class="select-input">
+                <option value="both" selected>Bilingual (English + Hindi)</option>
+                <option value="en">Simple English</option>
+                <option value="hi">Simple Hindi (हिंदी)</option>
+              </select>
+            </div>
+            <div class="control-actions">
+              <button id="compare-clear-btn" type="button" class="btn btn-ghost">Clear All</button>
+              <button id="compare-btn" type="submit" class="btn btn-primary btn-shine">Compare with Gemma 4</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="compare-loading" class="card status-card ai-loading-card hidden no-print" aria-live="polite">
+        <div class="ai-orb-loader" aria-hidden="true">
+          <span class="ai-orb-ring"></span>
+          <span class="ai-orb-core"></span>
+        </div>
+        <div class="status-card-body">
+          <div class="ai-loading-heading">
+            <p class="status-title">Comparing notices with Gemma 4…</p>
+            <span class="ai-pulse-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+          <p class="muted small">Extracting text and checking dates, fees, rules, and cited conflicts.</p>
+          <div class="ai-shimmer-track mt-xs" aria-hidden="true">
+            <div class="ai-shimmer-bar"></div>
+          </div>
+        </div>
+        <button id="compare-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+      </div>
+
+      <div id="compare-error" class="card alert-card alert-error hidden no-print" role="alert" tabindex="-1">
+        <div class="alert-body">
+          <h3 id="compare-error-title" class="alert-title">Comparison failed</h3>
+          <p id="compare-error-msg"></p>
+          <ol id="compare-error-steps" class="setup-steps hidden"></ol>
+          <div class="inline-actions mt-sm">
+            <button id="compare-retry-btn" type="button" class="btn btn-secondary btn-sm hidden">Retry</button>
+            <button id="compare-open-demo-btn" type="button" class="btn btn-demo btn-sm hidden">Open Demo Comparison (DEMO DATA)</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="compare-results" class="results-stack hidden" aria-live="polite">
+        <div class="print-only-header">
+          <strong>CampusLens AI — Notice Comparison Report</strong>
+          <span id="print-compare-meta-line"></span>
+        </div>
+
+        <div id="cmp-demo-banner" class="card alert-card alert-demo hidden">
+          <div class="alert-body">
+            <h3 class="alert-title">DEMO DATA — Predefined Conflict Comparison</h3>
+            <p>This comparison is predefined sample data for demonstration. It was NOT generated by a live Gemma 4 request.</p>
+          </div>
+        </div>
+
+        <div id="cmp-banner" class="card alert-card">
+          <div class="alert-body">
+            <div class="badge-row">
+              <span id="cmp-source-badge" class="badge badge-teal">LIVE GEMMA 4</span>
+            </div>
+            <h2 id="cmp-banner-title" class="result-title"></h2>
+            <p id="cmp-sources-meta" class="muted small"></p>
+          </div>
+          <div class="inline-actions no-print">
+            <button id="copy-compare-btn" type="button" class="btn btn-secondary btn-sm">Copy Report</button>
+            <button id="print-compare-btn" type="button" class="btn btn-primary btn-sm">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <article id="cmp-overview-en-card" class="card card-accent-blue hidden">
+            <h3 class="card-heading">Comparison Summary (English)</h3>
+            <p id="cmp-overview-en" class="summary-text"></p>
+          </article>
+          <article id="cmp-overview-hi-card" class="card card-accent-teal hidden" lang="hi">
+            <h3 class="card-heading">तुलना सारांश (हिंदी)</h3>
+            <p id="cmp-overview-hi" class="summary-text hindi-text"></p>
+          </article>
+        </div>
+
+        <article class="card card-accent-rose">
+          <h3 class="card-heading">Detected Conflicts &amp; Citations</h3>
+          <div id="cmp-conflicts-list" class="conflict-list"></div>
+        </article>
+
+        <div class="detail-grid">
+          <article class="card card-accent-indigo">
+            <h3 class="card-heading">Date Notes &amp; Possible Revisions</h3>
+            <ul id="cmp-updates-list" class="bullet-list"></ul>
+          </article>
+          <article class="card card-accent-teal">
+            <h3 class="card-heading">Matching Facts</h3>
+            <ul id="cmp-common-list" class="bullet-list"></ul>
+          </article>
+          <article class="card card-accent-amber">
+            <h3 class="card-heading">Missing or Uncertain</h3>
+            <ul id="cmp-missing-list" class="bullet-list"></ul>
+          </article>
+          <article class="card card-accent-navy">
+            <h3 class="card-heading">Recommended Next Step</h3>
+            <p id="cmp-recommendation" class="summary-text"></p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== SMART SEARCH ===================== -->
+    <section id="panel-search" class="hidden no-print" role="tabpanel" aria-labelledby="tab-search">
+      <div class="card card-accent-blue">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Smart Notice Search</h3>
+            <p class="muted small">Search across all notices analyzed or loaded in this session by keyword, date, fee, document, or category.</p>
+          </div>
+          <button id="search-load-demo-btn" type="button" class="btn btn-secondary btn-sm">Include Demo Notices</button>
+        </div>
+        <div class="search-controls">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search-query" type="search" class="text-input search-input" placeholder="Try: late fee, 75%, scholarship, December, marksheet, Room 204…">
+          </div>
+          <select id="search-category" class="select-input">
+            <option value="">All categories</option>
+            <option value="Exam">Exam</option>
+            <option value="Scholarship">Scholarship</option>
+            <option value="Fee">Fee</option>
+            <option value="Hostel">Hostel</option>
+            <option value="Academic">Academic</option>
+            <option value="Event">Event</option>
+            <option value="Placement">Placement</option>
+            <option value="Administrative">Administrative</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="search-origin" class="select-input">
+            <option value="">All sources</option>
+            <option value="live">Live Gemma 4 only</option>
+            <option value="demo">DEMO DATA only</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="search-results-meta" class="muted small mb-sm"></div>
+      <div id="search-results-list" class="search-results"></div>
+    </section>
+
+    <!-- ===================== SESSION HISTORY ===================== -->
+    <section id="panel-history" class="hidden no-print" role="tabpanel" aria-labelledby="tab-history">
+      <div class="card card-accent-indigo">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Session Notice History</h3>
+            <p class="muted small">Stored only in this browser tab's temporary session storage. Automatically cleared when you close the tab — private uploaded files are never stored on disk.</p>
+          </div>
+          <button id="clear-history-btn" type="button" class="btn btn-ghost btn-sm">Clear History</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p><strong>CampusLens AI</strong> &middot; Flask, PyMuPDF, Tesseract OCR &amp; Google Gemma 4.</p>
+      <p class="muted small">Always verify critical deadlines, fees, and eligibility against the original official university circular.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container no-print" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('static', filename='motion-ui.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
