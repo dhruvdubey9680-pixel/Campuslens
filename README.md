@@ -1,6 +1,24 @@
 # CampusLens AI
 
-**CampusLens AI** is a lightweight, student-friendly university notice assistant built with **Flask**, **PyMuPDF**, **Tesseract OCR**, and **Google Gemma 4** (`gemma-4-26b-a4b-it`).
+**CampusLens AI** helps students understand university notices using OCR and Gemma 4 AI. Built with **Flask**, **PyMuPDF**, **Tesseract OCR**, and **Google Gemma 4** (`gemma-4-26b-a4b-it`).
+
+---
+
+## Live Demo
+
+- **Live Demo (Render):** [https://campuslens-qzyy.onrender.com](https://campuslens-qzyy.onrender.com)
+- **GitHub Repository:** [https://github.com/dhruvdubey9680-pixel/Campuslens](https://github.com/dhruvdubey9680-pixel/Campuslens)
+
+**Supported Features:**
+- PDF and Image Upload
+- Tesseract OCR (English and Hindi)
+- Gemma 4 AI Analysis
+- English and Hindi Explanations
+- Notice Comparison
+- Smart Search
+- Demo Mode
+
+> **Note:** The live demo is hosted on **Render's Free tier**, so the service may sleep after a period of inactivity. Please allow a brief moment for it to wake up on the first request.
 
 ---
 
