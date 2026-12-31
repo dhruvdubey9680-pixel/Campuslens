@@ -1,0 +1,20 @@
+{
+  "name": "campuslens-ai-worker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cloudflare Workers + Containers deployment wrapper for CampusLens AI (Flask, PyMuPDF, Tesseract OCR, Gemma 4).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "secret:gemini": "wrangler secret put GEMINI_API_KEY"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.0.21"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.10.0"
+  }
+}

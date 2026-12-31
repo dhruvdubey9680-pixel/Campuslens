@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "campuslens-ai",
+  "main": "src/worker-free.ts",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "GEMMA_MODEL": "gemma-4-26b-a4b-it",
+    "OCR_LANG": "eng",
+    "MAX_PDF_PAGES": "10",
+    "MAX_UPLOAD_MB": "16"
+  }
+}

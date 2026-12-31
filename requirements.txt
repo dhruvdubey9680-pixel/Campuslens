@@ -4,3 +4,4 @@ google-genai>=1.0.0
 pymupdf>=1.25.0
 pytesseract>=0.3.13
 Pillow>=10.0.0
+gunicorn>=22.0.0

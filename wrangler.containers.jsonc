@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "campuslens-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "CampusLensContainer",
+      "image": "./Dockerfile",
+      "instance_type": "basic",
+      "max_instances": 2
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "CampusLensContainer",
+        "name": "CAMPUSLENS_CONTAINER"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CampusLensContainer"]
+    }
+  ],
+  "vars": {
+    "GEMMA_MODEL": "gemma-4-26b-a4b-it",
+    "OCR_LANG": "eng",
+    "MAX_PDF_PAGES": "10",
+    "MAX_OCR_IMAGE_DIMENSION": "1800",
+    "MAX_UPLOAD_MB": "16"
+  }
+}

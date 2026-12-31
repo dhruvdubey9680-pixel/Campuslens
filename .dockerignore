@@ -1,0 +1,28 @@
+# Secrets (never copy into Docker image)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Local environments & caches
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+node_modules
+.wrangler
+
+# Temporary uploads & non-runtime files
+uploads/*
+!uploads/.gitkeep
+samples
+tests
+src
+package.json
+package-lock.json
+wrangler.jsonc
+tsconfig.json
+*.md
